@@ -3,7 +3,6 @@
 
 
 Next steps:
-- Blöcke nur dann setzen, wenn sie nicht in meine Hitbox reichen
 - Schleichmodus -> nicht herunterfallen im Schleichen
 - Texturen richtig platzieren
 - Texttur-File erweitern
@@ -52,7 +51,7 @@ const float maxVertVelocity = -30.0f;
 const float GRAVITY = -15.0f;
 const float JUMP_FORCE = 6.0f;
 bool isGrounded = false;
-float playerSize = 1.9f;
+float playerSize = 2.3f;
 
 // Alle möglichen Blocktypen
 enum BlockType { GRASS = 1, DIRT = 2, COBBLESTONE = 3, STONE = 4, GRAVEL = 5, LOG = 6, PLANK = 7 };
@@ -167,44 +166,47 @@ void placeBlock() {
         }
 
         if (hit) {
-            // Wir haben etwas getroffen! Setze den Block an die LETZTE freie Position
-            Block newBlock;
-            newBlock.position = glm::vec3(std::round(lastEmptyPos.x), std::round(lastEmptyPos.y), std::round(lastEmptyPos.z));
-            newBlock.type = currentSelected;
+            if (glm::vec3(std::round(lastEmptyPos.x), std::round(lastEmptyPos.y), std::round(lastEmptyPos.z)) != roundedCamPos && 
+                glm::vec3(std::round(lastEmptyPos.x), std::round(lastEmptyPos.y) + 1, std::round(lastEmptyPos.z)) != roundedCamPos) {
+                // Wir haben etwas getroffen! Setze den Block an die LETZTE freie Position
+                Block newBlock;
+                newBlock.position = glm::vec3(std::round(lastEmptyPos.x), std::round(lastEmptyPos.y), std::round(lastEmptyPos.z));
+                newBlock.type = currentSelected;
 
-            switch (currentSelected) {
-                case GRASS:
-                    newBlock.maxHealth = 1.0f;
-                    newBlock.numDiffSides = 3;
-                    break;
-                case DIRT:
-                    newBlock.maxHealth = 1.0f;
-                    newBlock.numDiffSides = 1;
-                    break;
-                case COBBLESTONE:
-                    newBlock.maxHealth = 2.0f;
-                    newBlock.numDiffSides = 1;
-                    break;
-                case STONE:
-                    newBlock.maxHealth = 3.0f;
-                    newBlock.numDiffSides = 1;
-                    break;
-                case GRAVEL:
-                    newBlock.maxHealth = 1.0f;
-                    newBlock.numDiffSides = 1;
-                    break;
-                case LOG:
-                    newBlock.maxHealth = 3.0f;
-                    newBlock.numDiffSides = 2;
-                    break;
-                case PLANK:
-                    newBlock.maxHealth = 2.0f;
-                    newBlock.numDiffSides = 1;
-                    break;
-            }
-            newBlock.health = newBlock.maxHealth;
-            buildBlocks.push_back(newBlock);
-            return;
+                switch (currentSelected) {
+                    case GRASS:
+                        newBlock.maxHealth = 1.0f;
+                        newBlock.numDiffSides = 3;
+                        break;
+                    case DIRT:
+                        newBlock.maxHealth = 1.0f;
+                        newBlock.numDiffSides = 1;
+                        break;
+                    case COBBLESTONE:
+                        newBlock.maxHealth = 2.0f;
+                        newBlock.numDiffSides = 1;
+                        break;
+                    case STONE:
+                        newBlock.maxHealth = 3.0f;
+                        newBlock.numDiffSides = 1;
+                        break;
+                    case GRAVEL:
+                        newBlock.maxHealth = 1.0f;
+                        newBlock.numDiffSides = 1;
+                        break;
+                    case LOG:
+                        newBlock.maxHealth = 3.0f;
+                        newBlock.numDiffSides = 2;
+                        break;
+                    case PLANK:
+                        newBlock.maxHealth = 2.0f;
+                        newBlock.numDiffSides = 1;
+                        break;
+                }
+                newBlock.health = newBlock.maxHealth;
+                buildBlocks.push_back(newBlock);
+                return;
+            } else return;
         }
         lastEmptyPos = rayPos;
     }
@@ -237,7 +239,7 @@ bool isBlockAt(glm::vec3 pos, const std::vector<Block>& buildBlocks) {
         bool collisionX = pos.x + radius > block.position.x - 0.5f && block.position.x + 0.5f > pos.x - radius;
         bool collisionZ = pos.z + radius > block.position.z - 0.5f && block.position.z + 0.5f > pos.z - radius;
         // Wir prüfen nur, ob wir in der Höhe des Blocks (y bis y+1) sind
-        bool collisionY = pos.y > block.position.y-0.5f && pos.y < block.position.y + 1.0f;
+        bool collisionY = pos.y > block.position.y-0.5f && pos.y < block.position.y + 1.5f;
 
         if (collisionX && collisionY && collisionZ) return true;
     }
@@ -251,10 +253,10 @@ void processInput(GLFWwindow *window) {
     glm::vec3 nextPos = cameraPos;
     glm::vec3 moveDir;
     if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) {
-        playerSize = 1.6f;
+        playerSize = 1.8f;
         playerSpeed = 7.0f * deltaTime;
     } else {
-        playerSize = 1.9f;
+        playerSize = 2.3f;
         playerSpeed = 14.0f * deltaTime;
     }
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
